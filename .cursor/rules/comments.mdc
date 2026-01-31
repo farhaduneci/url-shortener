@@ -1,0 +1,5 @@
+---
+alwaysApply: true
+---
+
+I don’t want the code cluttered with comments and doc strings. Code should be self-explanatory. Keep comments **only** where the logic is genuinely complex and cannot be easily understood from the code itself. Comments should justify _why_ something is done, not _what_ the code is doing.
