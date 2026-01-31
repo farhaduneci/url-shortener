@@ -1,0 +1,83 @@
+URL Shortener (R302)
+====================
+
+Your go-to link shortener. :D
+
+A minimal, production-ready URL shortening service built with Python and FastAPI. Developed as part of the Bimebazar Partners software engineering application (https://bimebazar.com/partners/).
+
+
+FEATURES
+--------
+
+  * Create short URLs          POST /shorten
+  * Redirect to original URL   GET /{short_code}
+  * Visit statistics           GET /stats/{short_code}
+  * Request logging via middleware (timestamp, client IP)
+  * Modular structure, async DB with connection pooling
+
+
+QUICK START
+-----------
+
+1. Clone the repo.
+
+2. Install dependencies (uv):
+
+   uv sync
+
+3. Configure environment:
+
+   cp .env.example .env
+
+   Edit .env: set DB_DSN (postgresql+asyncpg://...), optionally PORT, LOG_LEVEL, BASE_URL, RATE_LIMIT_ENABLED.
+
+4. Apply migrations:
+
+   uv run alembic upgrade head
+
+5. Run the app:
+
+   uv run uvicorn app.main:app --reload
+
+   API docs: http://localhost:8000/docs
+
+Production (no reload, bind 0.0.0.0, PORT from env):
+
+   uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 4
+
+
+API
+---
+
+  POST /shorten       Create short URL (body: original_url, optional short_code, expires_in_seconds, expires_at)
+  GET /{short_code}   Redirect to original (302); 404/410 if not found or expired
+  GET /stats/{short_code}  Visit count and dates
+  GET /admin/top-urls  Top URLs by visit count (?limit=10&skip=0)
+  GET /health, /ready  Health check for orchestrators
+
+
+CLI
+---
+
+  uv run python -m app.cli top-urls --limit 20 [--skip 0] [--json]
+
+
+DOCKER
+------
+
+  docker compose up --build
+
+  Or build and run: docker build -t url-shortener . && docker run -e DB_DSN=... -p 8000:8000 url-shortener
+
+
+TESTS
+-----
+
+  uv run pytest
+
+
+FILES
+-----
+
+  SCALABILITY.md   High-volume logging, multi-instance deployment, traffic spikes
+  docs/            Specification and project docs
